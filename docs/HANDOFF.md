@@ -7,9 +7,10 @@ also as images `screens/page-03.png` … `page-17.png`, plus `screens/top-strip.
 `FB-Auto-review-and-new-flows.pdf` (12-page design review).
 **To continue in a new chat:** attach `FBAuto-v6.2.zip` + this file and say **"continue FB Auto from v6.2"**.
 
-**Status:** v6.x has **not been compiled for real or run on a device yet**. The Claude workspace can't reach Maven,
-so it was compiled against hand-written stubs of the downloader library's API; the user's GitHub CI run is the first
-real build. Last version confirmed on a real device: v4.8-era behaviour on the user's Samsung tablet (Dec 8).
+**Status:** **v6.2 builds on GitHub** (Dec 26): repo **`digitalrandom2/FB-Auto-Extensions`** (public; Claude has push
+access via the connected GitHub account), run #1 `51901135634` — `assembleDebug` BUILD SUCCESSFUL, unit tests BUILD
+SUCCESSFUL, APK `FBAuto-v6.2-debug-1.apk` = **194 MB** (4 ABIs). So the youtubedl-android interop compiled as written.
+**Not yet run on a device.** Last version confirmed on a real device: v4.8-era behaviour on the user's tablet (Dec 8).
 
 **Related project note:** `AutoVDO 3.0 (Digital Random | Auto VDO) — design handoff.md` — the user's other app (Kotlin,
 `com.digitalrandom.autovdo`, tested on a Galaxy Note 10+) whose **Edit styles** (shape 9:16/1:1/4:5, zoom 100–200%,
@@ -57,12 +58,15 @@ Runs on **real Android phones** and **emulators** (LDPlayer incl. Chinese editio
   APKs are ~60–100 MB because of Python/ffmpeg.
 - Icon: the user's "Facebook Auto" speech-bubble image, zoomed in 5%. In-app round logo `drawable-nodpi/app_logo.png`.
 - Module `:fakefb` = a fake `com.facebook.katana` for emulator tests (has a "deadEndShare" mode). No fake Lite.
-- **GitHub:** public repo `naysambo/FBAutoPost-2`. Each version goes in a new folder (FBAuto-1 … FBAuto-8,
-  FBAuto-v4.9, FBAuto-v6.2 …). Workflow `.github/workflows/build-apk.yml` (also inside the zip): picks the newest
+- **GitHub (current): `digitalrandom2/FB-Auto-Extensions`** — layout: `FBAuto-v6.2/` (project), `.github/workflows/
+  build-apk.yml`, `docs/` (guide PDF, review PDF, `screens/*.png`, `HANDOFF.md`), root `README.md`, `.gitignore`.
+  Claude pushes to `main` and runs the workflow with `gh workflow run build-apk.yml` / `gh run watch` (artifact download
+  into the Claude workspace is blocked by its network rules; read size/errors from `gh run view --log`).
+- Older repo: public `naysambo/FBAutoPost-2` (versions up to FBAuto-8 / ReelsAutoPoster; Claude has no push access).
+  Each version goes in a new folder (FBAuto-1 … FBAuto-8, FBAuto-v4.9, FBAuto-v6.2 …). Workflow `.github/workflows/build-apk.yml` (also inside the zip): picks the newest
   `FBAuto*` folder (`sort -V`, or input `project_dir`), reads `versionName`, runs `:app:assembleDebug`, uploads
-  `FBAuto-v<ver>-debug-<run>.apk`, then `:app:testDebugUnitTest` (continue-on-error). **Claude can't push:** the
-  user's GitHub isn't connected (add_repo push refused Dec 25); user uploads `FBAutoPost-2-upload.zip` contents via
-  github.com "Upload files", or connects GitHub (claude.ai/customize/connectors/integration-github) so Claude can push. Build errors: run Summary → "Annotations" (logs need sign-in).
+  `FBAuto-v<ver>-debug-<run>.apk`, then `:app:testDebugUnitTest` (continue-on-error). (Dec 25: no push access to
+  FBAutoPost-2; Dec 26: user created FB-Auto-Extensions and connected GitHub as digitalrandom2 → pushed there.) Build errors: run Summary → "Annotations" (logs need sign-in).
 - After installing an update: Accessibility → FB Auto → switch OFF and ON (Android often disables it on update).
 - Local verification (Claude workspace): stub `R` + stub `BuildConfig` (VERSION_NAME, APPLICATION_ID) in
   `/tmp/cc/gen`, library stubs in `/tmp/cc/stubout`, `javac --release 11` against `/tmp/tools/android-34.jar`; unit tests
@@ -347,8 +351,7 @@ no screenshots (Android 11+) and no Lite composer route (Android 10+) — not re
 
 ## 15. Not yet / next
 
-- First CI build of v6.x — likely error spots: library resolution and Kotlin interop
-  (`execute(q, id, false, lambda)`, `YoutubeDL.UpdateChannel._STABLE`, `kotlin.Unit`), packaging/duplicate classes.
+- ✅ First CI build done (v6.2, 194 MB). Optional: per-ABI split APKs or dropping x86 to cut size.
 - First device runs: setup check, a folder job, a link job (TikTok profile) end to end, LDPlayer x86_64 yt-dlp/ffmpeg,
   Lite posting, reports test message, top strip (Page + location; the location services must be reachable from the
   device). Replace the drawn screens in the guide PDF with real screenshots.
