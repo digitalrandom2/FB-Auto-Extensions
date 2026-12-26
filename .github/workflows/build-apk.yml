@@ -1,0 +1,87 @@
+name: Build FBAuto APK
+
+# Builds ONE APK from the newest FBAuto folder: FBAuto-v<version>-debug-<run>.apk
+# It works on real Android phones and on emulators (LDPlayer, MuMu, BlueStacks, Nox, MEmu).
+on:
+  workflow_dispatch:
+    inputs:
+      project_dir:
+        description: "Folder to build (empty = the newest FBAuto folder)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.7'
+
+      - name: Find Android project
+        shell: bash
+        env:
+          WANTED: ${{ inputs.project_dir }}
+        run: |
+          set -euo pipefail
+          if [ -n "$WANTED" ]; then
+            DIR="$WANTED"
+          else
+            # Newest FBAuto folder that has a Gradle project (FBAuto-8 < FBAuto-v4.9 < FBAuto-v5.2 …)
+            DIR=$(for d in FBAuto*/; do d="${d%/}"; [ -f "$d/settings.gradle" ] && echo "$d"; done | sort -V | tail -1)
+          fi
+          if [ -z "$DIR" ] || [ ! -f "$DIR/settings.gradle" ]; then
+            echo "ERROR: Gradle project not found ($DIR)."
+            exit 1
+          fi
+          VER=$(grep -oP "versionName\s+'\K[^']+" "$DIR/app/build.gradle" | head -1)
+          echo "Building $DIR (v$VER)"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+          echo "APP_VER=$VER" >> "$GITHUB_ENV"
+
+      - name: Build the APK (phones + emulators in one)
+        shell: bash
+        run: |
+          gradle -p "$PROJECT_DIR" :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Rename APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/debug" -name "*.apk" -print -quit)
+          if [ -z "$APK" ]; then echo "ERROR: APK not found."; find "$PROJECT_DIR/app/build/outputs" -name "*.apk"; exit 1; fi
+          mkdir -p dist
+          NAME="FBAuto-v${APP_VER}-debug-${GITHUB_RUN_NUMBER}.apk"
+          cp "$APK" "dist/$NAME"
+          echo "APK_NAME=$NAME" >> "$GITHUB_ENV"
+          ls -lh dist
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ env.APK_NAME }}
+          path: dist/${{ env.APK_NAME }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Run logic tests (doesn't block the APKs)
+        continue-on-error: true
+        shell: bash
+        run: |
+          gradle -p "$PROJECT_DIR" :app:testDebugUnitTest --no-daemon

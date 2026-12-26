@@ -1,0 +1,81 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.autopost.reels'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.autopost.reels'
+        minSdk 24
+        targetSdk 34
+        versionCode 62
+        versionName '6.2'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        // ONE APK for every device: real phones (ARM) and emulators — LDPlayer, MuMu, BlueStacks, Nox, MEmu (x86).
+        // Phone/emulator differences are decided at runtime (Device.emu()).
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86' }
+    }
+
+    signingConfigs {
+        // A fixed key kept in the project: every new build installs over the previous one (no uninstall needed).
+        fixed {
+            storeFile file('fbauto.keystore')
+            storePassword 'fbauto123'
+            keyAlias 'fbauto'
+            keyPassword 'fbauto123'
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.fixed
+        }
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixed
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    // The link downloader runs yt-dlp/ffmpeg binaries from the native library folder: they must be extracted.
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/LICENSE.md',
+                         'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/NOTICE.md']
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    // Link jobs: yt-dlp (+ Python) and ffmpeg for Android — downloads the user's own TikTok/YouTube videos
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+    // keeps the Kotlin runtime pieces those libraries bring on one version (avoids "Duplicate class kotlin…")
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
