@@ -1,0 +1,36 @@
+name: Temporary test of new-signing-key.ps1 (throwaway key)
+on: { push: { branches: [claude/tmp-test-key-script] } }
+permissions: { contents: read }
+jobs:
+  t:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - name: Make the key twice in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          $f = "$env:RUNNER_TEMP\FB Auto signing key"
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\new-signing-key.ps1 -Folder $f -KeyOnly
+          if ($LASTEXITCODE) { exit 1 }
+          $h = (Get-FileHash "$f\fbauto-signing.p12").Hash
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools\new-signing-key.ps1 -Folder $f -KeyOnly
+          if ($LASTEXITCODE -or $h -ne (Get-FileHash "$f\fbauto-signing.p12").Hash) { exit 1 }
+          "left in cert store: " + @(Get-ChildItem Cert:\CurrentUser\My | Where-Object Subject -like '*FB Auto*').Count
+          Set-Clipboard -Value 'abc'; "clipboard: " + (Get-Clipboard); Set-Clipboard -Value ' '
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP\b64", [Convert]::ToBase64String([IO.File]::ReadAllBytes("$f\fbauto-signing.p12")))
+      - name: Use it the way the build does
+        shell: bash
+        run: |
+          set -euo pipefail
+          T=$(cygpath -u "$RUNNER_TEMP"); export P="$(cat "$T/FB Auto signing key/password.txt")"
+          cd "$T"; base64 -di b64 > k.p12; echo "password length ${#P}"
+          INFO=$(keytool -J-Duser.language=en -list -v -keystore k.p12 -storepass:env P | tr -d '\r')
+          A=$(sed -n 's/^Alias name: //p' <<< "$INFO"); echo "aliases: $(grep -c . <<< "$A")"
+          grep -E 'Entry type|Owner|Valid|Signature algorithm|Public Key' <<< "$INFO"
+          echo hi > a.txt; jar cf a.jar a.txt
+          jarsigner -keystore k.p12 -storepass:env P -keypass:env P a.jar "$A" | tail -3; jarsigner -verify a.jar | head -3
