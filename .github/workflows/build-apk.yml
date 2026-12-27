@@ -55,10 +55,45 @@ jobs:
           echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
           echo "APP_VER=$VER" >> "$GITHUB_ENV"
 
+      - name: Get the private signing key
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.FBAUTO_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.FBAUTO_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing key is missing. Add the secrets FBAUTO_KEYSTORE_BASE64 and FBAUTO_KEYSTORE_PASSWORD (see Signing in README.md)."
+            exit 1
+          fi
+          KEY="$RUNNER_TEMP/fbauto-signing.p12"
+          (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 -di > "$KEY")
+          if ! INFO=$(keytool -J-Duser.language=en -list -v -keystore "$KEY" -storepass:env KEYSTORE_PASSWORD 2>/dev/null); then
+            echo "::error::The signing key could not be opened. Check that both secrets were pasted completely and come from the same key."
+            exit 1
+          fi
+          KEY_ALIAS=$(sed -n 's/^Alias name: //p' <<< "$INFO")
+          if [ "$(grep -c . <<< "$KEY_ALIAS")" != 1 ]; then echo "::error::The key file must hold exactly one key."; exit 1; fi
+          FINGERPRINT=$(sed -n 's/^[[:space:]]*SHA256: //p' <<< "$INFO" | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          {
+            echo "FBAUTO_KEYSTORE_FILE=$KEY"
+            echo "FBAUTO_KEY_ALIAS=$KEY_ALIAS"
+            echo "KEY_FINGERPRINT=$FINGERPRINT"
+          } >> "$GITHUB_ENV"
+
       - name: Build the APK (phones + emulators in one)
         shell: bash
+        env:
+          FBAUTO_KEYSTORE_PASSWORD: ${{ secrets.FBAUTO_KEYSTORE_PASSWORD }}
         run: |
           gradle -p "$PROJECT_DIR" :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Remove the signing key from the build machine
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/fbauto-signing.p12"
+          echo "FBAUTO_KEYSTORE_FILE=" >> "$GITHUB_ENV"
 
       - name: Rename APK
         shell: bash
@@ -66,6 +101,11 @@ jobs:
           set -euo pipefail
           APK=$(find "$PROJECT_DIR/app/build/outputs/apk/debug" -name "*.apk" -print -quit)
           if [ -z "$APK" ]; then echo "ERROR: APK not found."; find "$PROJECT_DIR/app/build/outputs" -name "*.apk"; exit 1; fi
+          # Never hand out an APK that was signed with any other key.
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          SIGNED_BY=$("$APKSIGNER" verify --print-certs "$APK" | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u)
+          if [ "$SIGNED_BY" != "$KEY_FINGERPRINT" ]; then echo "::error::The APK is not signed with the private key."; exit 1; fi
+          echo "Signed with key $SIGNED_BY"
           mkdir -p dist
           NAME="FBAuto-v${APP_VER}-debug-${GITHUB_RUN_NUMBER}.apk"
           cp "$APK" "dist/$NAME"

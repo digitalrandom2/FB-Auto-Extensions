@@ -39,8 +39,19 @@ Emulator settings: Android 11+ (LDPlayer 14, MuMu 12), 4 CPU cores, 4096 MB RAM,
 
 ## Signing
 
-Builds are signed with the key in `FBAuto-v6.2/app/fbauto.keystore` so updates install over each other. This repository
-is public, so that key is public too — fine for testing; use a private key (GitHub Secrets) before giving the app to
-customers.
+Android only installs an update over the old app when both are signed with the same key. The key is private: it is **not**
+in this repository. The workflow reads it from two GitHub Actions secrets:
+
+| Secret | What |
+|---|---|
+| `FBAUTO_KEYSTORE_BASE64` | The key file (PKCS12), as Base64 text |
+| `FBAUTO_KEYSTORE_PASSWORD` | Its password |
+
+To create the key on Windows, run `tools/new-signing-key.ps1` once (right-click → **Run with PowerShell**). It makes the key
+on your PC and helps you copy both secrets into GitHub. **Keep a backup of the key folder**: GitHub never shows a secret
+again, and without the key nobody can update installed copies of the app.
+
+Never upload the key or its password here. The old `fbauto.keystore` is still in this repository's history, so it is public
+and must not be used again. An FB Auto that was signed with it has to be uninstalled once before installing a new build.
 
 Only post content you own or have permission to post.

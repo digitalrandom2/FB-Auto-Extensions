@@ -198,8 +198,8 @@ Facebook & Lite · 8 GB+ free SSD. PC: virtualization (VT) on, ~4 GB RAM per win
 3. The emulator tests (Android 11 and 14) run against `:fakefb`, a stand-in Facebook app with the package
    `com.facebook.katana`. **Tests only — never install it on a phone.**
 
-The APK is signed with the key in `app/fbauto.keystore`, so every later build installs over this one.
-The first install may need FB Auto v3.4 uninstalled first if v3.4 was signed with a different key.
+The APK is signed with a private key kept in GitHub Actions secrets (see "Signing" in the main README), so every later
+build installs over this one. An FB Auto signed with the old key has to be uninstalled once first.
 
 ## After installing
 1. Accessibility → **FB Auto** ON. After every update switch it **OFF and ON** again (screen-picture permission).

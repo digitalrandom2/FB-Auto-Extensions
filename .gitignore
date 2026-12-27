@@ -1,6 +1,10 @@
 build/
 .gradle/
 local.properties
+*.keystore
+*.jks
+*.p12
+*.pfx
 *.apk
 *.aab
 .idea/
