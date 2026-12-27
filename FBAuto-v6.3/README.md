@@ -1,4 +1,4 @@
-# Facebook Auto Post ("FB Auto") v6.2 — by Digital Random (Android)
+# Facebook Auto Post ("FB Auto") v6.3 — by Digital Random (Android)
 
 **FB Auto** posts random videos (Reels), photos or text from folders on the phone to Facebook, on a daily
 schedule or with "Post now", by operating the **full Facebook app** (`com.facebook.katana`) through Android
@@ -7,6 +7,24 @@ accessibility. Top bar: **Facebook Auto Post**.
 It is built from **FB Lite Auto v2.4** (same features, logging, per-type settings and tested flows), switched to
 the full Facebook app. App ID `com.autopost.reels`, version 4.0 (versionCode 40), so it replaces FB Auto v3.4.
 FB Lite Auto (`com.autopost.lite`) can stay installed next to it.
+
+## v6.3 — two ad places (Digital Random | AdHub, test mode)
+The main screen can show an ad at the top (below the Page and location strip) and one at the bottom of the page, on every
+tab. In AdHub, under **Ad slots** (`fb-auto`: `top`, and `home` = bottom), each place can be shown or hidden and be small
+(640 × 100) or big (640 × 200). The word on the ad, "Ad" or "Sponsor", is chosen there too. Without an ad a place takes
+no space. A tap anywhere on the ad opens its link. Ads are only inside FB Auto's own main screen, never over Facebook or
+another app, and not in the job editor or the report settings.
+
+- `Ads.java` is the only link to AdHub; the SDK is in `app/libs/`. Settings are in `gradle.properties`:
+  `adhubEndpoint` (empty = no ads, no question, no counting) and `adhubTest` (`false` only for a release, after the app
+  is switched to Live in AdHub).
+- The user is asked once whether use may be counted, after the setup check. **More → 📊 Usage counting** changes the
+  answer; turning it off deletes the data. Counted feature: `post_now`. Pages, posts, captions and links are never sent.
+- While FB Auto works by itself (`Poster.isBusy()`) the ads are invisible, and `WakeActivity` and other automatic screen
+  starts are not passed to AdHub, so scheduled posts add no visits or ad views.
+- **Side-by-side test app:** `gradle :app:assembleAdtest` builds "FB Auto Ad Test" (`com.autopost.reels.adtest`). It
+  installs next to the real FB Auto, so its settings and jobs stay. It is signed with the build PC's Android test key.
+  Don't give both apps posting jobs: both would operate the same Facebook app.
 
 ## v6.2 — one APK for everything
 Phone and LDPlayer builds merged: one APK for real phones and all emulators; phone/emulator detected at runtime

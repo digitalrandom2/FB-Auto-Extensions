@@ -14,7 +14,8 @@ and Facebook Lite automatically, every day, on your schedule.
 
 | Path | What |
 |---|---|
-| `FBAuto-v6.2/` | The Android project (Gradle). Each new version goes in a new `FBAuto-v…` folder. |
+| `FBAuto-v6.3/` | The Android project (Gradle): v6.2 plus two ad places (Digital Random AdHub), in test mode. |
+| `FBAuto-v6.2/` | The version before it. Each new version goes in a new `FBAuto-v…` folder. |
 | `.github/workflows/build-apk.yml` | Builds the newest `FBAuto*` folder and uploads `FBAuto-v<version>-debug-<run>.apk`. |
 | `docs/FB-Auto-v6.0-Screens-Flows-Features.pdf` | Illustrated guide: every screen, flow and feature. |
 | `docs/screens/` | The guide pages as images, plus the v6.1 top strip. |
@@ -24,7 +25,7 @@ and Facebook Lite automatically, every day, on your schedule.
 ## Build the APK
 
 1. Open **Actions → Build FBAuto APK → Run workflow** (leave the folder box empty: it picks the newest `FBAuto*` folder).
-2. When the run finishes, download **FBAuto-v6.2-debug-N.apk** from the run's page (Artifacts).
+2. When the run finishes, download **FBAuto-v6.3-debug-N.apk** from the run's page (Artifacts).
 3. If it fails, the error is on the run's Summary page under **Annotations**.
 
 ## Install

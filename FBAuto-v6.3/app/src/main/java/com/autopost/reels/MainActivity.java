@@ -27,6 +27,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.digitalrandom.adhub.AdBannerView;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -52,7 +54,8 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
     private TextView statusTitle, statusSub, liveText, linkLive;
     private Switch runSwitch;
     private LinearLayout liveCard;
-    private TextView logView;
+    private TextView logView, usageState;
+    private AdBannerView adTop, adBottom;        // outside content, so that redrawing the page doesn't restart them
     private boolean rendering, lastConnected;
     private long lastRender;
 
@@ -86,6 +89,12 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
     }
 
     @Override
+    protected void onStart() {
+        Ads.start(this);
+        super.onStart();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         Poster.setListener(this);
@@ -93,6 +102,7 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
         rebindUploadsIfNeeded();
         IpLocation.refresh(this, false, this::render);
         render();
+        if (tab != PAGE_SETUP) Ads.askOnce(this);
         handler.post(ticker);
     }
 
@@ -153,7 +163,11 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
         scroll = new ScrollView(this);
         content = vbox();
         content.setPadding(dp(10), dp(10), dp(10), dp(24));
-        scroll.addView(content);
+        LinearLayout body = vbox();
+        adTop = adPlace(body, Ads.TOP, 10, 0);
+        body.addView(content);
+        adBottom = adPlace(body, Ads.BOTTOM, 0, 16);
+        scroll.addView(body);
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         nav = row();
@@ -161,6 +175,17 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
         nav.setElevation(dp(8));
         page.addView(nav);
         setContentView(page);
+    }
+
+    /** An ad place. AdHub can hide each one, and it takes no space without an ad. */
+    private AdBannerView adPlace(LinearLayout parent, String slot, int aboveDp, int belowDp) {
+        AdBannerView v = new AdBannerView(this);
+        v.setSlot(slot);
+        v.setSpacing(dp(aboveDp), dp(belowDp));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.leftMargin = lp.rightMargin = dp(10);
+        parent.addView(v, lp);
+        return v;
     }
 
     private void show(int t) {
@@ -222,7 +247,7 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
             statusTitle = statusSub = liveText = linkLive = null;
             runSwitch = null;
             liveCard = null;
-            logView = null;
+            logView = usageState = null;
             if (tab == PAGE_SETUP) setup();
             else if (tab == TAB_JOBS) jobs();
             else if (tab == TAB_REPORTS) reports();
@@ -488,6 +513,11 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
             liveCard.setVisibility(ps.isEmpty() && ls.isEmpty() ? View.GONE : View.VISIBLE);
         }
         if (logView != null) logView.setText(logText());
+        if (usageState != null) usageState.setText(Ads.allowed() ? "On · tap to stop and delete" : "Off · tap to change");
+        // Not counted as seen while FB Auto works by itself. Invisible, not gone, so the page doesn't jump.
+        int ads = !Ads.ON ? View.GONE : Ads.working() ? View.INVISIBLE : View.VISIBLE;
+        adTop.setVisibility(ads);
+        adBottom.setVisibility(ads);
     }
 
     private void setRunning(boolean on) {
@@ -561,8 +591,10 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
                     String[] j = js.get(w);
                     Poster p = Poster.get();
                     if (p == null) return;
-                    if (p.postNext("Post now", j[1], j[0])) toast("Posting now… (doesn't change the schedule)");
-                    else toast(p.isBusy() ? "Already working — please wait" : "Nothing ready to post for that job (see the log in More)");
+                    if (p.postNext("Post now", j[1], j[0])) {
+                        toast("Posting now… (doesn't change the schedule)");
+                        Ads.feature("post_now");
+                    } else toast(p.isBusy() ? "Already working — please wait" : "Nothing ready to post for that job (see the log in More)");
                 })
                 .setNegativeButton("Cancel", null).show();
     }
@@ -809,6 +841,16 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
             add(dl, up, 10);
         }
 
+        // usage counting (AdHub)
+        if (Ads.ON) {
+            LinearLayout uc = card(content);
+            uc.addView(titled("📊 Usage counting", null));
+            usageState = text("", 13, GREY, false);
+            usageState.setPadding(0, dp(2), 0, 0);
+            uc.addView(usageState);
+            uc.setOnClickListener(v -> Ads.change(this));
+        }
+
         // log
         LinearLayout lg = card(content);
         LinearLayout lh = row();
@@ -1009,6 +1051,7 @@ public class MainActivity extends BaseActivity implements Poster.Listener {
             boolean noJobs = jobsSetUp().isEmpty();
             show(noJobs ? TAB_JOBS : TAB_HOME);
             if (noJobs) startActivity(new Intent(this, JobActivity.class));
+            else Ads.askOnce(this);              // otherwise when this screen is back
         });
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(6);

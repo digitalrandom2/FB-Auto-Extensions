@@ -1,5 +1,9 @@
 # Facebook Auto Post ("FB Auto") v6.2 — complete handoff (every flow, function and feature)
 
+**v6.3 (versionCode 63), December 27, 2026:** v6.2 plus two ad places from Digital Random | AdHub, in test mode, in
+`FBAuto-v6.3/`. Read its section in `FBAuto-v6.3/README.md`; everything below still applies. Tested on an Android 9
+emulator with a local AdHub service, not on a phone.
+
 Version **6.2** (versionCode 62), December 25, 2026. Files sent in chat: `FBAuto-v6.2.zip` (source),
 `FBAutoPost-2-upload.zip` (repo-root layout: `FBAuto-v6.2/` + `.github/workflows/build-apk.yml`), `build-apk.yml`
 (GitHub workflow), `FB-Auto-v6.0-Screens-Flows-Features.pdf` (17-page illustrated guide; screens drawn from the code;
