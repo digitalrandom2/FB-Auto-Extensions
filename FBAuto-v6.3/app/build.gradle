@@ -14,8 +14,8 @@ android {
         applicationId 'com.autopost.reels'
         minSdk 24
         targetSdk 34
-        versionCode 63
-        versionName '6.3'
+        versionCode 64
+        versionName '6.3.1'
         // Digital Random | AdHub (see gradle.properties). An empty address leaves ads and counting out.
         buildConfigField 'String', 'ADHUB_ENDPOINT', "\"${findProperty('adhubEndpoint') ?: ''}\""
         buildConfigField 'boolean', 'ADHUB_TEST', "${findProperty('adhubTest') != 'false'}"

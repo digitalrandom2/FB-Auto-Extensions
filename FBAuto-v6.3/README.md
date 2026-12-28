@@ -8,6 +8,11 @@ It is built from **FB Lite Auto v2.4** (same features, logging, per-type setting
 the full Facebook app. App ID `com.autopost.reels`, version 4.0 (versionCode 40), so it replaces FB Auto v3.4.
 FB Lite Auto (`com.autopost.lite`) can stay installed next to it.
 
+## v6.3.1 — Digital Random fonts
+`Fonts.java` loads the fonts from `res/font`: Display for bold text of 18 sp and more, Sans for the rest. Dialogs get Sans from
+`res/values-v26/styles.xml` on Android 8 and newer. The log keeps its fixed-width font. The fonts have the line height of
+Android's own font, so layouts keep their size. Khmer and emoji come from the phone. `res/raw/dr_font_license.txt` must stay in the app.
+
 ## v6.3 — two ad places (Digital Random | AdHub, test mode)
 The main screen can show an ad at the top (below the Page and location strip) and one at the bottom of the page, on every
 tab. In AdHub, under **Ad slots** (`fb-auto`: `top`, and `home` = bottom), each place can be shown or hidden and be small

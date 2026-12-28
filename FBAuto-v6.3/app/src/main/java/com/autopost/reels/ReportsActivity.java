@@ -8,7 +8,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -94,7 +93,7 @@ public class ReportsActivity extends Activity implements Reports.Listener {
         t.setText(s);
         t.setTextSize(sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(!bold ? Fonts.sans(this) : sp >= 18 ? Fonts.display(this) : Fonts.strong(this));
         t.setLineSpacing(0, 1.12f);
         return t;
     }
@@ -124,7 +123,7 @@ public class ReportsActivity extends Activity implements Reports.Listener {
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(15);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTypeface(Fonts.strong(this));
         b.setTextColor(primary ? Color.WHITE : BLUE);
         b.setBackground(rounded(primary ? BLUE : LIGHT, 22));
         b.setPadding(dp(14), dp(6), dp(14), dp(6));
@@ -135,6 +134,7 @@ public class ReportsActivity extends Activity implements Reports.Listener {
 
     private Switch toggle(LinearLayout parent, String label, boolean on) {
         Switch s = new Switch(this);
+        s.setTypeface(Fonts.sans(this));
         s.setText(label);
         s.setTextSize(15);
         s.setTextColor(TEXT);
@@ -148,6 +148,7 @@ public class ReportsActivity extends Activity implements Reports.Listener {
     private EditText field(LinearLayout parent, String label, String value, String hint, int inputType) {
         add(parent, text(label, 13, GREY, true), 10);
         EditText e = new EditText(this);
+        e.setTypeface(Fonts.sans(this));
         e.setText(value);
         e.setHint(hint);
         e.setTextSize(15);
@@ -413,6 +414,7 @@ public class ReportsActivity extends Activity implements Reports.Listener {
         for (int i = 0; i < Notices.TYPES.length; i++) {
             String t = Notices.TYPES[i];
             CheckBox cb = new CheckBox(this);
+            cb.setTypeface(Fonts.sans(this));
             cb.setText(Notices.label(t) + (Notices.important(t) ? "  ‼️" : ""));
             cb.setTextSize(15);
             cb.setTextColor(TEXT);
@@ -460,6 +462,7 @@ public class ReportsActivity extends Activity implements Reports.Listener {
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.addView(text(emoji, 18, TEXT, false));
         EditText e = new EditText(this);
+        e.setTypeface(Fonts.sans(this));
         e.setText(String.valueOf(value));
         e.setInputType(InputType.TYPE_CLASS_NUMBER);
         e.setTextSize(15);

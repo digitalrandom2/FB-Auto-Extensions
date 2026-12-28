@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -58,7 +57,7 @@ abstract class BaseActivity extends Activity {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setLineSpacing(0, 1.1f);
-        t.setTypeface(Typeface.create("sans-serif", bold ? Typeface.BOLD : Typeface.NORMAL));
+        t.setTypeface(!bold ? Fonts.sans(this) : sp >= 18 ? Fonts.display(this) : Fonts.strong(this));
         return t;
     }
 
@@ -67,7 +66,7 @@ abstract class BaseActivity extends Activity {
         b.setText(label);
         b.setAllCaps(false);
         b.setTextSize(15);
-        b.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        b.setTypeface(Fonts.strong(this));
         b.setStateListAnimator(null);
         b.setMinHeight(dp(46));
         b.setPadding(dp(14), dp(8), dp(14), dp(8));
@@ -146,6 +145,7 @@ abstract class BaseActivity extends Activity {
 
     Switch toggle(boolean on) {
         Switch s = new Switch(this);
+        s.setTypeface(Fonts.sans(this));
         s.setChecked(on);
         s.setThumbTintList(new ColorStateList(new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{FB_GREEN, Color.rgb(250, 250, 250)}));
@@ -156,6 +156,7 @@ abstract class BaseActivity extends Activity {
 
     EditText field(String value, String hint) {
         EditText e = new EditText(this);
+        e.setTypeface(Fonts.sans(this));
         e.setText(value);
         e.setHint(hint);
         e.setTextSize(16);
