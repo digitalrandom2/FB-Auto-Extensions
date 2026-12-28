@@ -61,7 +61,7 @@ Runs on **real Android phones** and **emulators** (LDPlayer incl. Chinese editio
   ffmpeg + quickjs, GPL-3.0), `platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')`; tests JUnit 4.13.2.
   `packaging.jniLibs.useLegacyPackaging true` (binaries run from nativeLibraryDir), META-INF license/notice excludes.
   APKs are ~60–100 MB because of Python/ffmpeg.
-- Icon: the user's "Facebook Auto" speech-bubble image, zoomed in 5%. In-app round logo `drawable-nodpi/app_logo.png`.
+- Icon: the Digital Random "DR" logo on white (`mipmap-*`; `ic_launcher_mono` for themed icons). Full logo with text (not used on a screen yet): `drawable-nodpi/app_logo.png`.
 - Module `:fakefb` = a fake `com.facebook.katana` for emulator tests (has a "deadEndShare" mode). No fake Lite.
 - **GitHub (current): `digitalrandom2/FB-Auto-Extensions`** — layout: `FBAuto-v6.2/` (project), `.github/workflows/
   build-apk.yml`, `docs/` (guide PDF, review PDF, `screens/*.png`, `HANDOFF.md`), root `README.md`, `.gitignore`.
