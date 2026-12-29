@@ -50,8 +50,9 @@ Runs on **real Android phones** and **emulators** (LDPlayer incl. Chinese editio
   microvirt-prop, bstfolderd) unless the user overrides in More → 🖥 Device type (base pref `deviceKind`
   auto/phone/emulator; `Device.init(c)` called from `Poster.initLog`). Helpers `buildName`, `badge`, `where`, `exampleName`.
 - minSdk 24, target/compile 34, AGP 8.5.2, Gradle 8.7, JDK 17, Java 11 source. `buildFeatures.buildConfig true`.
-- Signing: fixed key in the project `app/fbauto.keystore`, password/alias password `fbauto123`, alias `fbauto`
-  (every build installs over the previous one).
+- Signing: private key in the GitHub Actions secrets `FBAUTO_KEYSTORE_BASE64` + `FBAUTO_KEYSTORE_PASSWORD`, made with
+  `tools/new-signing-key.ps1` (every build installs over the previous one). Never commit a key or password. The old
+  `fbauto.keystore` is public in the git history: do not use it again.
 - Dependencies: `io.github.junkfood02.youtubedl-android:library:0.18.1` + `:ffmpeg:0.18.1` (yt-dlp + Python +
   ffmpeg + quickjs, GPL-3.0), `platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')`; tests JUnit 4.13.2.
   `packaging.jniLibs.useLegacyPackaging true` (binaries run from nativeLibraryDir), META-INF license/notice excludes.
