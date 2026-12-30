@@ -26,7 +26,7 @@ and Facebook Lite automatically, every day, on your schedule.
 ## Build the APK
 
 1. Open **Actions → Build FBAuto APK → Run workflow** (leave the folder box empty: it picks the newest `FBAuto*` folder).
-2. When the run finishes, download **FBAuto-v6.4-debug-N.apk** from the run's page (Artifacts).
+2. When the run finishes, download **FBAuto-v6.4-N.apk** from the run's page (Artifacts).
 3. If it fails, the error is on the run's Summary page under **Annotations**.
 
 ## Install

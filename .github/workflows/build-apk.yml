@@ -1,6 +1,6 @@
 name: Build FBAuto APK
 
-# Builds ONE APK from the newest FBAuto folder: FBAuto-v<version>-debug-<run>.apk
+# Builds ONE APK from the newest FBAuto folder: FBAuto-v<version>-<run>.apk
 # It works on real Android phones and on emulators (LDPlayer, MuMu, BlueStacks, Nox, MEmu).
 on:
   workflow_dispatch:
@@ -86,7 +86,7 @@ jobs:
         env:
           FBAUTO_KEYSTORE_PASSWORD: ${{ secrets.FBAUTO_KEYSTORE_PASSWORD }}
         run: |
-          gradle -p "$PROJECT_DIR" :app:assembleDebug --stacktrace --no-daemon
+          gradle -p "$PROJECT_DIR" :app:assembleRelease --stacktrace --no-daemon
 
       - name: Remove the signing key from the build machine
         if: always()
@@ -99,7 +99,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/debug" -name "*.apk" -print -quit)
+          APK=$(find "$PROJECT_DIR/app/build/outputs/apk/release" -name "*.apk" -print -quit)
           if [ -z "$APK" ]; then echo "ERROR: APK not found."; find "$PROJECT_DIR/app/build/outputs" -name "*.apk"; exit 1; fi
           # Never hand out an APK that was signed with any other key.
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
@@ -107,7 +107,7 @@ jobs:
           if [ "$SIGNED_BY" != "$KEY_FINGERPRINT" ]; then echo "::error::The APK is not signed with the private key."; exit 1; fi
           echo "Signed with key $SIGNED_BY"
           mkdir -p dist
-          NAME="FBAuto-v${APP_VER}-debug-${GITHUB_RUN_NUMBER}.apk"
+          NAME="FBAuto-v${APP_VER}-${GITHUB_RUN_NUMBER}.apk"
           cp "$APK" "dist/$NAME"
           echo "APK_NAME=$NAME" >> "$GITHUB_ENV"
           ls -lh dist

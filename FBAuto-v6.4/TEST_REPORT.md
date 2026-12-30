@@ -16,4 +16,6 @@ Run on a Windows 11 PC with Gradle, and in a new LDPlayer 14 copy (Android 14, x
 
 The ads came from a local AdHub. The update checks used a side-by-side test app with a local website list, signed with Android's test key.
 
+The public file is a release build. The older debug builds let anyone with a USB cable read the app's data.
+
 Not tested: a real phone or tablet, posting to Facebook with 6.4, an update signed with the private key, and the live AdHub.
