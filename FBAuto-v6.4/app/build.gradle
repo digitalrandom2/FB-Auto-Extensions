@@ -1,0 +1,104 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key is private and never kept in this repository. The GitHub workflow passes it in through these
+// environment variables (see "Signing" in the main README). Without them, debug builds use Android's own test key.
+def signingKeyFile = System.getenv('FBAUTO_KEYSTORE_FILE')
+
+android {
+    namespace 'com.autopost.reels'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.autopost.reels'
+        minSdk 24
+        targetSdk 34
+        versionCode 65
+        versionName '6.4'
+        // Digital Random | AdHub (see gradle.properties). An empty address leaves ads and counting out.
+        buildConfigField 'String', 'ADHUB_ENDPOINT', "\"${findProperty('adhubEndpoint') ?: ''}\""
+        buildConfigField 'boolean', 'ADHUB_TEST', "${findProperty('adhubTest') == 'true'}"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        // ONE APK for every device: real phones (ARM) and emulators — LDPlayer, MuMu, BlueStacks, Nox, MEmu (x86).
+        // Phone/emulator differences are decided at runtime (Device.emu()).
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86' }
+    }
+
+    signingConfigs {
+        // The same private key every time: every new build installs over the previous one (no uninstall needed).
+        if (signingKeyFile) {
+            fixed {
+                storeFile file(signingKeyFile)
+                storePassword System.getenv('FBAUTO_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('FBAUTO_KEY_ALIAS')
+                keyPassword System.getenv('FBAUTO_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            if (signingKeyFile) signingConfig signingConfigs.fixed
+        }
+        // A test app with its own app ID: it installs next to the real FB Auto, whose settings and jobs stay.
+        // Always signed with Android's test key.
+        adtest {
+            initWith debug
+            applicationIdSuffix '.adtest'
+            versionNameSuffix '-adtest'
+            signingConfig signingConfigs.debug
+            matchingFallbacks = ['debug']
+        }
+        release {
+            minifyEnabled false
+            if (signingKeyFile) signingConfig signingConfigs.fixed
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    // The link downloader runs yt-dlp/ffmpeg binaries from the native library folder: they must be extracted.
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/LICENSE.md',
+                         'META-INF/NOTICE', 'META-INF/NOTICE.txt', 'META-INF/NOTICE.md']
+        }
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    // Link jobs: yt-dlp (+ Python) and ffmpeg for Android — downloads the user's own TikTok/YouTube videos
+    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
+    // keeps the Kotlin runtime pieces those libraries bring on one version (avoids "Duplicate class kotlin…")
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+
+    // Ads and visit counting: Digital Random | AdHub (no other libraries inside)
+    implementation files('libs/adhub-1.6.0.aar')
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'   // the real JSON code; Android's own is only a stand-in in PC tests
+    androidTestImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+}
+

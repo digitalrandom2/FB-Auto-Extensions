@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The side-by-side test app: it must be easy to tell apart from the real one. -->
+<resources>
+    <string name="app_name">Facebook Auto Post Ad Test</string>
+    <string name="app_short">FB Auto Ad Test</string>
+</resources>

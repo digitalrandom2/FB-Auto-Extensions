@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dialogs and menus. Everything else gets its font from Fonts.java. -->
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/dr_sans_regular</item>
+    </style>
+</resources>

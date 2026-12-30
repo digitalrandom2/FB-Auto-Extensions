@@ -1,5 +1,13 @@
 # Facebook Auto Post ("FB Auto") v6.2 — complete handoff (every flow, function and feature)
 
+**v6.3 (versionCode 63), December 27, 2026:** v6.2 plus two ad places from Digital Random | AdHub, in test mode, in
+`FBAuto-v6.3/`. Read its section in `FBAuto-v6.3/README.md`; everything below still applies. Tested on an Android 9
+emulator with a local AdHub service, not on a phone.
+
+**v6.4 (versionCode 65):** see `FBAuto-v6.4/DEVELOPMENT_HANDOFF.md`. Adds launcher-only startup screen, square startup AdHub place,
+cached `/v1/site` update checks, verified APK download and Android PackageInstaller confirmation. Tested with 50 unit tests and in LDPlayer;
+see `FBAuto-v6.4/TEST_REPORT.md`.
+
 Version **6.2** (versionCode 62), December 25, 2026. Files sent in chat: `FBAuto-v6.2.zip` (source),
 `FBAutoPost-2-upload.zip` (repo-root layout: `FBAuto-v6.2/` + `.github/workflows/build-apk.yml`), `build-apk.yml`
 (GitHub workflow), `FB-Auto-v6.0-Screens-Flows-Features.pdf` (17-page illustrated guide; screens drawn from the code;
@@ -57,7 +65,7 @@ Runs on **real Android phones** and **emulators** (LDPlayer incl. Chinese editio
   ffmpeg + quickjs, GPL-3.0), `platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')`; tests JUnit 4.13.2.
   `packaging.jniLibs.useLegacyPackaging true` (binaries run from nativeLibraryDir), META-INF license/notice excludes.
   APKs are ~60–100 MB because of Python/ffmpeg.
-- Icon: the user's "Facebook Auto" speech-bubble image, zoomed in 5%. In-app round logo `drawable-nodpi/app_logo.png`.
+- Icon: the Digital Random "DR" logo on white (`mipmap-*`; `ic_launcher_mono` for themed icons). Full logo with text (not used on a screen yet): `drawable-nodpi/app_logo.png`.
 - Module `:fakefb` = a fake `com.facebook.katana` for emulator tests (has a "deadEndShare" mode). No fake Lite.
 - **GitHub (current): `digitalrandom2/FB-Auto-Extensions`** — layout: `FBAuto-v6.2/` (project), `.github/workflows/
   build-apk.yml`, `docs/` (guide PDF, review PDF, `screens/*.png`, `HANDOFF.md`), root `README.md`, `.gitignore`.
