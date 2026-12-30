@@ -30,7 +30,7 @@ final class Ads {
 
     /** Call before super.onStart(), so that AdHub sees this screen start. */
     static void start(Activity a) {
-        if (ON && !working()) AdHub.init(new UserScreens(a), new AdHub.Config(BuildConfig.ADHUB_ENDPOINT, "fb-auto").test(BuildConfig.ADHUB_TEST));
+        if (ON && !working()) AdHub.init(new UserScreens(a), new AdHub.Config(BuildConfig.ADHUB_ENDPOINT, "fb-auto").test(BuildConfig.ADHUB_TEST).startup(true));
     }
 
     /** FB Auto is operating the device: nobody may be looking, so nothing that happens now is a visit or an ad view. */
