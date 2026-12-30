@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Replaces the SDK's text: says where to change the answer, and that the counting has nothing to do with Facebook. -->
+    <string name="adhub_consent_text">May this app count how often it is used and whether ads were seen? It uses a random number made only for this app, your approximate province from the internet connection, the app version and the names of features you use. It never includes your Facebook account, Page, posts, files, exact location or phone number. The app works the same if you say no. You can change this later in More → Usage counting.</string>
+</resources>

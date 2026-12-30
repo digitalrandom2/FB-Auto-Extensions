@@ -4,6 +4,10 @@
 `FBAuto-v6.3/`. Read its section in `FBAuto-v6.3/README.md`; everything below still applies. Tested on an Android 9
 emulator with a local AdHub service, not on a phone.
 
+**v6.4 (versionCode 65):** see `FBAuto-v6.4/DEVELOPMENT_HANDOFF.md`. Adds launcher-only startup screen, square startup AdHub place,
+cached `/v1/site` update checks, verified APK download and Android PackageInstaller confirmation. Tested with 50 unit tests and in LDPlayer;
+see `FBAuto-v6.4/TEST_REPORT.md`.
+
 Version **6.2** (versionCode 62), December 25, 2026. Files sent in chat: `FBAuto-v6.2.zip` (source),
 `FBAutoPost-2-upload.zip` (repo-root layout: `FBAuto-v6.2/` + `.github/workflows/build-apk.yml`), `build-apk.yml`
 (GitHub workflow), `FB-Auto-v6.0-Screens-Flows-Features.pdf` (17-page illustrated guide; screens drawn from the code;
